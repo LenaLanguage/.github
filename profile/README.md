@@ -1,54 +1,70 @@
-# Lena Toolchain: The Zero-Migration Integration Stack
+# The Lena Programming Language
 
-**Turn fragmented code into a single, secure, native binary without performance penalties.**
+Lena is a statically typed, compiled programming language designed around an extensible type system. It combines low-level control over data representation with high-level abstractions and interoperability with other languages.
 
----
+The main idea behind Lena is to separate what a type means from how it is represented in memory. Types, their properties and their representations should be described in the language itself wherever possible, rather than hardcoded into the compiler.
 
-### The Vision: Zero-Migration Integration
-Lena is not a replacement for your existing codebase; it is a high-performance **coordinator**. We empower developers to keep their preferred stacks (Python, Java, C++) while Lena seamlessly unifies these modules at the machine-code level. 
+## A look at Lena
 
-Unlike existing solutions like GraalVM or LLVM FFI, Lena implements **automatic cross-compilation of binary dependencies**, eliminating the need for manual "bridge" writing.
+```typescript
+channel = type u8 {
+    const DEFAULT:self = 0
+}
 
-### The Toolchain
-The Lena ecosystem consists of three core components:
-* **Lena Compiler:** An optimizing native compiler for high-level coordination.
-* **Smart Bridge Utility:** Automated extraction of signatures and symbol tables from binary objects (.so, .dll, .pyc).
-* **Unified ABI Engine:** A core layer standardizing calls between VM-based and native environments.
+frame~T = struct {
+    private samples:T[*]
+    channel:channel
 
----
+    data(const self):T[] {
+        self::samples
+    }
+}
 
-### Unique Value Proposition (UVP)
-> "Lena is the only tool that transforms scattered Python, Java, and C++ code into a single, protected native binary—preserving the speed of C and the flexibility of scripting languages."
+filtered_frame~T = struct frame~T {
+    quality:u8
+}
 
-### Key Advantages
+event = enum {
+    OK
+}
 
-* **Native Encapsulation:** Logic is fully hidden within machine code. This prevents reverse engineering of algorithms, protecting intellectual property in ways Python or Java cannot.
-* **Zero Overheads:** Direct interaction at the ABI level. By bypassing intermediary virtual machines and isolation layers, Lena achieves 1:1 native performance.
-* **Auto-Glue:** Automatic signature extraction from libraries. The compiler builds the necessary bindings, eliminating hundreds of hours of manual integration work.
-* **Ecosystem Sovereignty:** Built on open standards (.so/.dll). Lena allows merging diverse open-source solutions into a unified, secure commercial product without vendor lock-in.
+robot_event = enum event {
+    ANOMALY(score:f32)
+}
+```
 
----
+Lena supports the definition of nominal types and aims to make existing type definitions, structures, enumerations and modules extensible.
 
-### Technical Status
-- [ ] **Core:** Native compilation pipeline.
-- [ ] **Smart Bridge:** Experimental signature extraction from .so objects.
-- [ ] **Static Fixation:** Dynamic signature injection into final executables (In progress).
-- [ ] **Unified ABI:** Standardization for cross-runtime heap-object passing.
+## Internalization and materialization
 
----
+These are two central concepts in Lena's type system:
 
-### Ecosystem Components
+- **Internalization** introduces a new semantic type or literal form into the language. A grammar extension and an external parser can describe how a literal is parsed into Lena's internal representation.
+- **Materialization** associates a semantic type with a concrete representation for a target. An integer literal, for example, can exist independently of a particular bit width before being materialized as an `i32` or `i64`.
 
-| Component | Repository | Status |
-| :--- | :--- | :--- |
-| **Lena Compiler** | [LenaLanguage/lena](https://github.com/LenaLanguage/lena) | In Development |
-| **Syntax Extension** | [LenaLanguage/lena-vscode-syntax](https://github.com/LenaLanguage/lena-vscode-syntax) | Experimental |
-| **Version Manager** | [LenaLanguage/lenaup](https://github.com/LenaLanguage/lenaup) | Experimental |
+The idea is to allow new literal forms and types to be introduced without modifying the compiler for each one. String interpolation is one intended application of this mechanism:
 
----
+```typescript
+fout::out("@{frame::quality}: @{status}\n")
+```
 
-### Resources
-[Official Website](https://lena-lang.org) • [Documentation](https://docs.lena-lang.org) (Coming soon)
+Here, the interpolated literal is intended to be processed as a structured expression within the language's type system.
 
----
-*Building bridges where others build walls. Lena — The ultimate link for the modern software era.*
+## Interoperability
+
+Lena is also designed to work with code written in other languages through external providers. For example, a program could use Julia for numerical computation and Python for data analysis:
+
+```typescript
+parallel {
+    filtered = @Julia::filter(const raw)?
+    status   = @Python::detect(const raw)?
+}
+```
+
+Interoperability is part of the language design, not its sole purpose.
+
+## Project status
+
+Lena is under development. The examples above illustrate the current language design and are not a guarantee of implemented compiler functionality. The syntax and semantics may change.
+
+[Compiler and source code](https://github.com/LenaLanguage/lena)
